@@ -1,16 +1,45 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
-
 generator client {
-  provider = "prisma-client"
-  output   = "../generated/prisma"
+  provider     = "prisma-client"
+  output       = "../generated/prisma"
   moduleFormat = "cjs"
 }
 
 datasource db {
   provider = "mysql"
   url      = env("DATABASE_URL")
+}
+
+model Course {
+  id            Int        @id @default(autoincrement()) @db.UnsignedInt
+  kind          records_kind
+  name          String?       @db.VarChar(255)
+  type          records_type?
+  length        Int?
+  instructor    String?       @db.VarChar(255)
+  created_at    DateTime?     @db.Timestamp(0)
+  updated_at    DateTime?     @db.Timestamp(0)
+  application   Appplication[]
+}
+
+model Appplication {
+  id            Int        @id @default(autoincrement()) @db.UnsignedInt
+  kind          records_kind
+  course_id     Int?       @db.UnsignedInt
+  paid_amount   Int?
+  paid_at       DateTime?     @db.DateTime(0)
+  receipt_code  String?       @db.VarChar(32)
+  created_at    DateTime?     @db.Timestamp(0)
+  updated_at    DateTime?     @db.Timestamp(0)
+  course        Course?      @relation(fields: [course_id], references: [id])
+}
+
+enum records_kind {
+  course
+  application
+}
+
+enum records_type {
+  solo
+  pair
+  group
 }
